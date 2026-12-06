@@ -2,7 +2,8 @@
 # quota it draws from. `swarm ask` and `swarm models` read it; a copy at $SWARM_MODELS, or
 # models.toml in the profile dir, replaces this one whole (start from `swarm models --dump`).
 #
-# tier: 1 = strongest ... 4 = cheapest and weakest. A request names the weakest tier it can
+# tier (Rustam, 07.12): 1 Fable (rare) · 2 Opus, the workhorse · 3 Sonnet, many medium requests ·
+# 4 Haiku and Gemini Hydrogen, the dumbest work · 5 local models live in Shinka, not here. A request names the weakest tier it can
 # live with (--tier 3 = "tier 3 is enough"); the router takes the cheapest model at or above
 # that strength whose quota group has min_remaining percent left.
 # rare: never picked by tier alone below 1; at tier 1 only after every other tier-1 model's
@@ -46,7 +47,7 @@ note = "Fable 5.2: hard problems only"
 id = "opus"
 model = "claude-opus-5-5"
 kind = "claude"
-tier = 1
+tier = 2
 group = "claude"
 uses = ["lead", "code", "review", "research", "hard"]
 note = "Opus 5.5"
@@ -55,7 +56,7 @@ note = "Opus 5.5"
 id = "sonnet"
 model = "claude-sonnet-5-5"
 kind = "claude"
-tier = 2
+tier = 3
 group = "claude"
 uses = ["code", "review", "research"]
 note = "Sonnet 5.5"
@@ -73,7 +74,7 @@ note = "codex exec with its configured default model"
 id = "gemini"
 model = "gemini-4-hydrogen-high"
 kind = "antigravity"
-tier = 3
+tier = 4
 group = "gemini"
 uses = ["review", "second-opinion", "research", "code"]
 note = "Gemini 4 Hydrogen via agy, Starter tier: raise the tier when a paid plan lands"
@@ -82,7 +83,7 @@ note = "Gemini 4 Hydrogen via agy, Starter tier: raise the tier when a paid plan
 id = "haiku"
 model = "claude-haiku-5-5"
 kind = "claude"
-tier = 3
+tier = 4
 group = "claude"
 uses = ["code", "review", "research"]
 note = "Haiku 5.5"
