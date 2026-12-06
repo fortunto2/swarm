@@ -199,6 +199,7 @@ func main() {
 		},
 	})
 	root.AddCommand(reportCmd())
+	root.AddCommand(askCmd(), secondOpinionCmd(), modelsCmd())
 	root.AddCommand(taskCmd(), daemonCmd(), mcpCmd(), boardCmd(), gateCmd(), selftestCmd(), versionCmd(), nodeCmd(), relayCmd(), drainCmd(), jobsCmd())
 
 	if err := root.Execute(); err != nil {

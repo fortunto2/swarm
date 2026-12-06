@@ -1,0 +1,97 @@
+# swarm's model catalog: which models each CLI serves, how strong each one is, and which
+# quota it draws from. `swarm ask` and `swarm models` read it; a copy at $SWARM_MODELS, or
+# models.toml in the profile dir, replaces this one whole (start from `swarm models --dump`).
+#
+# tier: 1 = strongest ... 4 = cheapest and weakest. A request names the weakest tier it can
+# live with (--tier 3 = "tier 3 is enough"); the router takes the cheapest model at or above
+# that strength whose quota group has min_remaining percent left.
+# rare: never picked by tier alone below 1; at tier 1 only after every other tier-1 model's
+#       quota is out. Naming it (--model fable) always works.
+# uses: what it is for: lead, code, review, research, second-opinion, hard.
+# model: what goes to the CLI's --model; empty = the CLI's own default.
+
+min_remaining = 15 # percent left in a group's tightest window; below it the group is skipped
+
+[groups.claude]
+kind = "claude"
+note = "the Claude subscription's 5-hour and 7-day windows"
+limits_file = "" # status-line JSON (5h/7d used_percentage + resets_at); empty = unknown, not a stop
+
+[groups.fable]
+kind = "claude"
+note = "Fable's own weekly cap; the rate-limit headers do not carry it"
+limits_file = ""
+
+[groups.gemini]
+kind = "antigravity"
+note = "Antigravity Starter Quota: one weekly limit for the whole Gemini group"
+probe = "agy-usage" # read live from `agy usage`
+
+[groups.codex]
+kind = "codex"
+note = "the ChatGPT plan behind codex"
+limits_file = ""
+
+[[models]]
+id = "fable"
+model = "claude-fable-5-2"
+kind = "claude"
+tier = 1
+group = "fable"
+rare = true
+uses = ["hard", "lead", "code", "review"]
+note = "Fable 5.2: hard problems only"
+
+[[models]]
+id = "opus"
+model = "claude-opus-5-5"
+kind = "claude"
+tier = 1
+group = "claude"
+uses = ["lead", "code", "review", "research", "hard"]
+note = "Opus 5.5"
+
+[[models]]
+id = "sonnet"
+model = "claude-sonnet-5-5"
+kind = "claude"
+tier = 2
+group = "claude"
+uses = ["code", "review", "research"]
+note = "Sonnet 5.5"
+
+[[models]]
+id = "codex"
+model = ""
+kind = "codex"
+tier = 2
+group = "codex"
+uses = ["code", "review", "second-opinion"]
+note = "codex exec with its configured default model"
+
+[[models]]
+id = "gemini"
+model = "gemini-4-hydrogen-high"
+kind = "antigravity"
+tier = 3
+group = "gemini"
+uses = ["review", "second-opinion", "research", "code"]
+note = "Gemini 4 Hydrogen via agy, Starter tier: raise the tier when a paid plan lands"
+
+[[models]]
+id = "haiku"
+model = "claude-haiku-5-5"
+kind = "claude"
+tier = 3
+group = "claude"
+uses = ["code", "review", "research"]
+note = "Haiku 5.5"
+
+[[models]]
+id = "gemini-low"
+model = "gemini-4-hydrogen-low"
+kind = "antigravity"
+tier = 4
+group = "gemini"
+uses = ["review", "second-opinion", "research"]
+note = "Gemini 4 Hydrogen at low effort: summaries, triage"
