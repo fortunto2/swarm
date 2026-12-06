@@ -77,14 +77,14 @@ func TestPickCheapestThatWillDo(t *testing.T) {
 		{Request{Tier: 3, Use: "code"}, all, "sonnet"},               // cheapest tier 3
 		{Request{Tier: 1}, all, "fable"},                             // Fable alone is tier 1 (07.12): a tier-1 request is the explicit ask
 		{Request{Tier: 2, Kind: "claude", Use: "hard"}, all, "opus"}, // nothing at tier 2 is for hard: a stronger one serves
-		{Request{Tier: 4, Use: "review"}, map[string]Quota{"gemini": {Known: true, Remaining: 10}}, "haiku"},
+		{Request{Tier: 4, Use: "review"}, map[string]Quota{"antigravity": {Known: true, Remaining: 10}}, "haiku"},
 		{Request{Tier: 1}, map[string]Quota{"claude": {Known: true, Remaining: 5}}, "fable"},                // opus out: the rare one steps in
 		{Request{Tier: 2, Use: "hard"}, map[string]Quota{"claude": {Known: true, Remaining: 5}}, "error: "}, // never fable below tier 1
 		{Request{Tier: 4, Use: "second-opinion", NotKind: "claude"}, all, "gemini"},
 		{Request{Model: "fable"}, all, "fable"},
 		{Request{Model: "claude-sonnet-5-5"}, all, "sonnet"},
-		{Request{Model: "gemini"}, map[string]Quota{"gemini": {Known: true, Remaining: 3}}, "error: "},
-		{Request{Tier: 4, Kind: "antigravity"}, map[string]Quota{"gemini": {Known: true, Remaining: 15}}, "gemini"}, // 15 is not under 15
+		{Request{Model: "gemini"}, map[string]Quota{"antigravity": {Known: true, Remaining: 3}}, "error: "},
+		{Request{Tier: 4, Kind: "antigravity"}, map[string]Quota{"antigravity": {Known: true, Remaining: 15}}, "gemini"}, // 15 is not under 15
 	}
 	for i, tc := range cases {
 		got := pick(tc.req, tc.q)
@@ -92,7 +92,7 @@ func TestPickCheapestThatWillDo(t *testing.T) {
 			t.Errorf("case %d %+v: got %q, want %q", i, tc.req, got, tc.want)
 		}
 	}
-	ch, _ := c.Pick(Request{Tier: 4, Use: "review"}, map[string]Quota{"gemini": {Known: true, Remaining: 10, Resets: "2026-12-13T21:37:57Z"}})
+	ch, _ := c.Pick(Request{Tier: 4, Use: "review"}, map[string]Quota{"antigravity": {Known: true, Remaining: 10, Resets: "2026-12-13T21:37:57Z"}})
 	if len(ch.Skipped) != 1 || !strings.Contains(ch.Skipped[0], "10% left") || !strings.Contains(ch.Skipped[0], "2026-12-13") ||
 		!strings.Contains(ch.Reason, "quota unknown") {
 		t.Errorf("the log must say what was skipped and why: %+v", ch)

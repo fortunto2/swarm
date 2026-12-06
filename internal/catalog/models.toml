@@ -23,7 +23,7 @@ kind = "claude"
 note = "Fable's own weekly cap; the rate-limit headers do not carry it"
 limits_file = ""
 
-[groups.gemini]
+[groups.antigravity]
 kind = "antigravity"
 note = "Antigravity Starter Quota: one weekly limit for the whole Gemini group"
 probe = "agy-usage" # read live from `agy usage`
@@ -75,7 +75,7 @@ id = "gemini"
 model = "gemini-4-hydrogen-high"
 kind = "antigravity"
 tier = 4
-group = "gemini"
+group = "antigravity"
 uses = ["review", "second-opinion", "research", "code"]
 note = "Gemini 4 Hydrogen via agy, Starter tier: raise the tier when a paid plan lands"
 
@@ -93,6 +93,6 @@ id = "gemini-low"
 model = "gemini-4-hydrogen-low"
 kind = "antigravity"
 tier = 4
-group = "gemini"
+group = "antigravity"
 uses = ["review", "second-opinion", "research"]
 note = "Gemini 4 Hydrogen at low effort: summaries, triage"
