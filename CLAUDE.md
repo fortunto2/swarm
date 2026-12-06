@@ -10,16 +10,24 @@ Setting it up for yourself: [`docs/setup.md`](docs/setup.md). Using it from a se
 
 | Package | What |
 |---|---|
-| `cmd/swarm` | CLI (cobra): check, init, status, providers, report, schema, task add/list/notes/retry/cancel, daemon, mcp, board, gate. `e2e_test.go` drives the real binary with scripted (mock) workers |
+| `cmd/swarm` | CLI (cobra): check, init, status, providers, report, schema, task add/list/notes/retry/cancel, daemon, mcp, board, gate, ask, second-opinion, models. `e2e_test.go` drives the real binary with scripted (mock) workers; `antigravity_e2e_test.go` with a fake `agy` |
+| `internal/catalog` | the model catalog as data (`models.toml`: tier 1 strongest .. 4 cheapest, quota group, uses), quota readers (`agy usage`, status-line limits files) and the router `swarm ask` uses |
 | `internal/config` | `swarm.toml` load, validation (every problem at once), JSON Schema (`make schema`) |
 | `internal/db` | SQLite, the only writer. `state.go` is the task state machine: every status change goes through `Move`, guarded by the expected status. Migrations are append-only |
 | `internal/dispatch` | the daemon loop: reap, promote, schedule, gate, merge; provider registry; hooks; reconcile after a restart |
 | `internal/board` | the one door for agents: an op table (role, input type, handler) served over a unix socket and as MCP; `node.go` is the node link's protocol |
 | `internal/node` | `swarm node`: a machine that dials the coordinator, runs its workers and gates there, forwards their board calls ([docs/nodes.md](docs/nodes.md)) |
 | `internal/gate` | static checks (claims, tests deleted/skipped/shrunk, protected paths) and the repo's gate commands |
-| `internal/provider` | turns an attempt into a `claude` process: allowed tools, deny rules, OS sandbox (strict), env, MCP config |
+| `internal/provider` | turns an attempt into a CLI process (`claude`, `codex`, `agy`): allowed tools, deny rules, OS sandbox (strict), env, MCP config; result parsing per CLI |
 | `internal/shellx` | every profile shell command (gate, hooks, notify, admit): own process group, killed whole on timeout |
 | `internal/envx`, `gitx`, `redact`, `worktree`, `prompts` | small helpers |
+
+## Asking another model from this (or any) session
+
+`git diff | swarm second-opinion` (Gemini via agy, never Claude), `swarm ask --tier N --use
+review|code|hard "…"` (cheapest model that will do, quota-aware), `swarm models` (tiers and
+quota left). Read-only unless `--write`; no daemon or profile needed. Fable only with
+`--model fable` or an explicit `--tier 1` after Opus is out. Details: README, "Ask any model".
 
 ## Rules for changes
 

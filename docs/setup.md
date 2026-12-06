@@ -230,6 +230,21 @@ its running work but takes nothing new until it is upgraded too (`swarm status` 
 unconfined; on: Codex's `workspace-write`, with the repo's `.git` and `allow_write` writable).
 Not under `safety = "strict"` yet. A usage limit cools the account until the time Codex names.
 
+## 9b. Google Antigravity (agy)
+
+`[providers.<id>] kind = "antigravity"`, `family = "google"`, `models = { B = "gemini-4-hydrogen-high" }`
+(`agy models` lists the names). The account is whoever ran `agy` login as the daemon's user;
+`home`/`config_dir` are refused (no override of `~/.gemini` is known). Measured on agy 1.5.25:
+the prompt cannot come from stdin, so argv holds only a pointer to the attempt's `prompt.md`;
+`--mode accept-edits` denies every shell command in print mode, so workers run with
+`--dangerously-skip-permissions`; `--sandbox` did not stop a write outside the cwd, so
+`[profile.sandbox] enabled` and `safety = "strict"` are refused for this kind. agy takes no
+per-run MCP config: the worker reaches the board with `swarm board task|done|blocked`.
+Reviews and `swarm ask` run in `--mode plan` (no edits, no commands). To pause it at 15%
+left, point `limits_file` at a status-line file written from `agy usage` and set
+`pause_above = 85`. The quota-exhausted wording is not seen live yet: the parser matches
+`RESOURCE_EXHAUSTED`, "quota exceeded", "usage limit" and kin in a failed result's error.
+
 ## 10. A reviewer before merge
 
 `[repos.<name>] review = "<provider>"`: after the gate's commands pass, that account reads the

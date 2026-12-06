@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -9,6 +10,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/fortunto2/swarm/internal/config"
+	"github.com/fortunto2/swarm/internal/db"
 )
 
 // fakeAgyBin writes a stand-in `agy` that behaves like agy 1.5.25 where swarm depends on it:
@@ -149,5 +153,31 @@ uses = ["review", "second-opinion"]
 	}
 	if _, err := os.Stat(filepath.Join(marks, "argv")); err == nil {
 		t.Fatal("--dry-run ran the model")
+	}
+
+	// with a profile whose board exists, the decision is logged there, skips included
+	prof := profile(t, testbed(t), "exit 0", 1)
+	cfg, err := config.Load(prof)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = os.MkdirAll(cfg.StatePath(), 0o700)
+	d, err := db.Open(cfg.DBPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer d.Close()
+	fake := fakeAgyBin(t, marks, "Gemini Models\tWeekly Limit Remaining\t60%\t-", "")
+	c := exec.Command(bin, "--profile", prof, "ask", "--catalog", cat, "--tier", "3", "--use", "review", "--dry-run")
+	c.Env = append(os.Environ(), "PATH="+fake+string(os.PathListSeparator)+os.Getenv("PATH"))
+	if out, err := c.CombinedOutput(); err != nil {
+		t.Fatalf("ask with a profile: %v\n%s", err, out)
+	}
+	var data string
+	if err := d.QueryRowContext(context.Background(), `SELECT data FROM events WHERE type='ask_routed'`).Scan(&data); err != nil {
+		t.Fatalf("no ask_routed event on the board: %v", err)
+	}
+	if !strings.Contains(data, `"model":"gemini"`) || !strings.Contains(data, "haiku: group claude at 5% left") {
+		t.Fatalf("ask_routed = %s, want the model and the skipped group", data)
 	}
 }

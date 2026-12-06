@@ -147,7 +147,7 @@ Use both: the hook is the edge (fast), the list is the level-triggered reconcile
 |---|---|
 | `[profile]` | name, `worktree_root` (must be outside every repo), `state_dir`, `notify`, `secret_cmd` |
 | `[repos.<name>]` | path, `gate` commands, `merge = "ff"` or `"branch"`, `gate_on = "node"` (where the work was done) or a node's name (where the cores are), `review = "<provider>"`: after the gate's commands pass, that account reads the task and the diff read-only and approves or rejects (its findings go to the next attempt; a review that cannot run passes with a warning and a notification; an approval is remembered for the exact diff). A Claude reviewer has Read, Grep and Glob only, the operator's user settings and none from the checkout, and deny rules on state and accounts; a Codex one runs in its read-only sandbox |
-| `[providers.<id>]` | `kind` (claude, codex, mock), `family` (review crosses families), slots, tiers, models, env. A codex account is its `home` (CODEX_HOME). Its worker follows `[profile.sandbox]` like a Claude one: off, unconfined; on, Codex's `workspace-write` with the repo's `.git` and `allow_write` writable. Not under `safety = "strict"` yet |
+| `[providers.<id>]` | `kind` (claude, codex, antigravity, mock), `family` (review crosses families), slots, tiers, models, env. A codex account is its `home` (CODEX_HOME). Its worker follows `[profile.sandbox]` like a Claude one: off, unconfined; on, Codex's `workspace-write` with the repo's `.git` and `allow_write` writable. Not under `safety = "strict"` yet. An antigravity account is the `agy` login of the user running the daemon; its workers run trusted only (agy's `--sandbox` was measured not to confine writes) and report through `swarm board` |
 | `[nodes.<id>]` | machines: `host = "local"` (the daemon's) or `"remote"` (dials in with `swarm node`), their accounts, labels, max workers. [docs/nodes.md](docs/nodes.md) |
 | `[mcp.<name>]` | extra read-only MCP servers for workers and the lead |
 | `[hooks]` | `after_merge` commands, e.g. reindex the repo |
@@ -198,6 +198,7 @@ example config does. Any MCP server works the same way.
    session (any Claude Code session over `swarm mcp`): it splits the work into tasks with `needs`
    and `files`. A model lead of its own, and a batched merge queue, wait for a load that needs them
 4. ~~Several providers~~: Codex adapter (`codex exec --json`, usage limits cool the account),
+   Antigravity adapter (`agy -p`, stream-json; workers, reviews, jobs, `swarm ask`),
    review (a gate stage, `review = "<provider>"`: another family's account where you have one), tiers
    with escalation (`limits.escalate_after`: a tier-B task that failed twice runs at tier A), a limit
    hit cools the account and the others take the work
@@ -228,6 +229,32 @@ session's MCP servers. A planning session queues the work, the daemon's workers 
 and anyone can watch it reach `merged`. Sessions queue and watch; only the gate decides
 that something is done. The session authenticates with an operator token kept in the
 profile's state dir (mode 0600); a worker's per-attempt token cannot reach these tools.
+
+## Ask any model, from any session
+
+No daemon, profile or task needed: one prompt to the cheapest model that will do.
+
+```sh
+git diff | swarm second-opinion                  # a reader of another family (never Claude)
+git diff | swarm ask --provider agy "review this diff: bugs only"
+swarm ask --tier 1 --use hard "why does this deadlock?" < trace.txt
+swarm models                                     # catalog + quota left per group, read now
+```
+
+The catalog (`internal/catalog/models.toml`; your copy at `$SWARM_MODELS` or
+`<profile>/models.toml` replaces it, `swarm models --dump` prints the start of one) lists
+each CLI's models with a `tier` (1 strongest .. 4 cheapest), the quota `group` it draws from
+and its `uses` (lead, code, review, research, second-opinion, hard). The router takes the
+weakest tier the request allows (`--tier 3` = "tier 3 is enough"), skips a group under
+`min_remaining` (15%), and leaves `rare` models (Fable, on its own weekly cap) for an explicit
+tier-1 request after the others are out, or for `--model fable`. Quotas are read live from
+`agy usage` for Gemini and from a status-line limits file for Claude and Codex (the
+`limits_file` of a group; a probe that reads the rate-limit headers can write it); a group
+nobody can read counts as available. The choice and the skips go to stderr and, with a
+profile whose database exists, to its board as `ask_routed` / `ask_done` events. Read-only
+(Claude: Read, Grep, Glob; Codex: read-only sandbox; agy: plan mode) unless `--write`.
+
+For daemon work the same 15% rule is `limits_file` + `pause_above = 85` on the provider.
 
 ## Budget
 

@@ -46,6 +46,26 @@ prints the commit a binary was built from.
   They need a running `swarm daemon` for the profile.
 - **CLI:** the commands below. Same rules either way.
 
+### One question to another model: `swarm ask` (no daemon, no profile, no task)
+
+For a review, a check of a claim, or a cheap summary, not a commit. It picks the cheapest
+model at or above `--tier` (1 strongest .. 4 cheapest) whose quota has 15% left, runs it
+read-only in the current directory, prints the answer; stderr says which model and what it
+skipped for quota. Stdin is appended to the prompt.
+
+```sh
+git diff | swarm second-opinion                       # never Claude: Gemini via agy today
+git diff | swarm ask --provider agy "bugs only, most serious first"
+swarm ask --tier 2 --use code "is this lock order safe?" < file.go
+swarm ask --tier 1 --use hard "…"                     # Opus; Fable only if Opus is out
+swarm ask --model fable "…"                           # Fable by name: rare, its own weekly cap
+swarm models                                          # catalog, tiers, quota left per group
+swarm ask --dry-run --json --tier 3 --use review      # the routing decision only
+```
+
+Re-check what it says before acting on it: it is a second reader, not a gate. `--write` lets
+it edit files in `--dir`; leave that to tasks unless the user asks.
+
 ## 1. Before adding anything
 
 ```sh
