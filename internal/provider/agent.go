@@ -101,6 +101,8 @@ func Agent(id string, p config.Provider, prof config.Profile, allowed []string) 
 			}
 			return res, nil
 		}, nil
+	case "antigravity":
+		return agyAgent(p, prof, model), nil
 	case "mock":
 		if len(p.Command) == 0 {
 			return nil, fmt.Errorf("provider %s: a mock needs command", id)

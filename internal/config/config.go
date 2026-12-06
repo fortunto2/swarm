@@ -105,7 +105,7 @@ type Limits struct {
 }
 
 type Provider struct {
-	Kind      string            `toml:"kind" json:"kind,omitempty"`     // claude | codex | mock
+	Kind      string            `toml:"kind" json:"kind,omitempty"`     // claude | codex | antigravity | mock
 	Family    string            `toml:"family" json:"family,omitempty"` // reviewer must come from another family
 	ConfigDir string            `toml:"config_dir" json:"config_dir,omitempty"`
 	Home      string            `toml:"home" json:"home,omitempty"`
@@ -237,7 +237,7 @@ type Job struct {
 }
 
 var (
-	kinds         = []string{"claude", "codex", "mock"}
+	kinds         = []string{"claude", "codex", "antigravity", "mock"}
 	tiers         = []string{"S", "A", "B"}
 	merges        = []string{"ff", "branch", "pr"}
 	roles         = []string{"supervisor", "tree", "tick", "script", "event"}
@@ -357,7 +357,7 @@ func (c *Config) Validate() error {
 			switch {
 			case !ok:
 				bad("jobs.%s.provider = %q: an agent job needs a provider of this profile", name, j.Provider)
-			case p.Kind != "claude" && p.Kind != "codex" && p.Kind != "mock":
+			case !slices.Contains(kinds, p.Kind):
 				bad("jobs.%s.provider = %q: kind %q cannot run a job", name, j.Provider, p.Kind)
 			case j.Node != "" && !slices.Contains(c.Nodes[j.Node].Accounts, j.Provider):
 				bad("jobs.%s.provider = %q: node %s has no such account", name, j.Provider, j.Node)
@@ -404,7 +404,7 @@ func (c *Config) Validate() error {
 		if r.Review != "" {
 			if p, ok := c.Providers[r.Review]; !ok {
 				bad("repos.%s.review = %q: no such provider", n, r.Review)
-			} else if p.Kind != "claude" && p.Kind != "codex" && p.Kind != "mock" {
+			} else if !slices.Contains(kinds, p.Kind) {
 				bad("repos.%s.review = %q: kind %q cannot review", n, r.Review, p.Kind)
 			}
 			// a gate on a named node reviews with that node's account of this id

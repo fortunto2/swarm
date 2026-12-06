@@ -109,6 +109,8 @@ func Reviewer(id string, p config.Provider, prof config.Profile, deny []string) 
 			}
 			return text, nil
 		}, nil
+	case "antigravity":
+		return agyReviewer(p, prof, model), nil
 	case "mock":
 		if len(p.Command) == 0 {
 			return nil, fmt.Errorf("provider %s: a mock reviewer needs command", id)

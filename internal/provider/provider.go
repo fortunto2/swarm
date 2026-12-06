@@ -188,6 +188,8 @@ func New(id string, p config.Provider, prof config.Profile) (Adapter, error) {
 		return claude{id: id, p: p, prof: prof}, nil
 	case "codex":
 		return codex{id: id, p: p, prof: prof}, nil
+	case "antigravity":
+		return antigravity{id: id, p: p, prof: prof}, nil
 	case "mock":
 		return mock{p: p, prof: prof}, nil
 	}
@@ -551,6 +553,9 @@ func ParseResult(log string) Result {
 	}
 	if !r.Known {
 		r = parseCodex(lines, r)
+	}
+	if !r.Known {
+		r = parseAntigravity(lines, r)
 	}
 	if !r.Known && len(lines) > 0 {
 		last := lines[len(lines)-1]
