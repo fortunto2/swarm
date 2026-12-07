@@ -30,8 +30,8 @@ probe = "agy-usage" # read live from `agy usage`
 
 [groups.codex]
 kind = "codex"
-note = "the ChatGPT plan behind codex"
-limits_file = ""
+note = "the ChatGPT plan behind codex; read from its session logs by harness/bin/limits-probe"
+limits_file = "~/startups/solopreneur/harness/out/limits/laptop-codex.json"
 
 [[models]]
 id = "fable"
@@ -63,7 +63,7 @@ note = "Sonnet 5.5"
 
 [[models]]
 id = "codex"
-model = ""
+model = "gpt-6-luna"
 kind = "codex"
 tier = 2
 group = "codex"

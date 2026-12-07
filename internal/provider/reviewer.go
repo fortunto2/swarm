@@ -65,7 +65,7 @@ func Reviewer(id string, p config.Provider, prof config.Profile, deny []string) 
 		}, nil
 	case "codex":
 		return func(ctx context.Context, prompt, dir string) (string, error) {
-			args := []string{"exec", "--json", "--sandbox", "read-only", "-C", dir, "-c", `approval_policy="never"`}
+			args := []string{"exec", "--json", "--sandbox", "read-only", "-C", dir, "-c", `approval_policy="never"`, "--skip-git-repo-check"}
 			if model != "" {
 				args = append(args, "-m", model)
 			}
