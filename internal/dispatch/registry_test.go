@@ -96,3 +96,33 @@ func TestLimitsReadingPausesAProvider(t *testing.T) {
 		t.Fatal("a window already reset does not pause")
 	}
 }
+
+// An expired cooling is shown as ok in status even before a schedule pass warms it.
+func TestProviderViewsExpiredCoolingIsOK(t *testing.T) {
+	sdb, err := db.Open(filepath.Join(t.TempDir(), "s.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := t.Context()
+	cfg := &config.Config{Providers: map[string]config.Provider{"old": {Slots: 1}, "live": {Slots: 1}}}
+	if err := sdb.CoolProvider(ctx, "old", time.Now().Add(-time.Hour).Unix(), "seven_day at 99%"); err != nil {
+		t.Fatal(err)
+	}
+	if err := sdb.CoolProvider(ctx, "live", time.Now().Add(time.Hour).Unix(), "five_hour at 95%"); err != nil {
+		t.Fatal(err)
+	}
+	vs, err := ProviderViews(ctx, cfg, sdb)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]ProviderView{}
+	for _, v := range vs {
+		got[v.ID] = v
+	}
+	if v := got["old"]; v.State != "ok" || v.Why != "" || v.Until != "" {
+		t.Fatalf("expired cooling shown as %+v", v)
+	}
+	if v := got["live"]; v.State != "cooling" || v.Until == "" {
+		t.Fatalf("live cooling shown as %+v", v)
+	}
+}

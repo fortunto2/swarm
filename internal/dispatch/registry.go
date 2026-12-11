@@ -163,6 +163,11 @@ func ProviderViews(ctx context.Context, cfg *config.Config, d *db.DB) ([]Provide
 		if v.State == "" {
 			v.State = "ok"
 		}
+		// A cooling whose time is up is warmed only by the next schedule pass, which an empty queue
+		// never runs: show it as ok, not as a stale "cooling, 99%" (misread on 11 Dec as a live limit).
+		if v.State == "cooling" && st.CoolingUntil > 0 && st.CoolingUntil <= time.Now().Unix() {
+			v.State, v.Why, st.CoolingUntil = "ok", "", 0
+		}
 		if st.CoolingUntil > 0 {
 			v.Until = time.Unix(st.CoolingUntil, 0).UTC().Format(time.RFC3339)
 		}
