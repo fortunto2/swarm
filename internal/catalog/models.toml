@@ -62,6 +62,15 @@ uses = ["code", "review", "research"]
 note = "Sonnet 5.5"
 
 [[models]]
+id = "astra"
+model = "gpt-6.2-astra"
+kind = "codex"
+tier = 1
+group = "codex"
+uses = ["review", "second-opinion", "hard", "research", "code"]
+note = "GPT-6.2 Astra via codex exec -m, ChatGPT Pro plan bought 2026-12-14: the external critic and second opinion"
+
+[[models]]
 id = "codex"
 model = "gpt-6-luna"
 kind = "codex"
@@ -76,8 +85,8 @@ model = "gemini-4-hydrogen-high"
 kind = "antigravity"
 tier = 4
 group = "antigravity"
-uses = ["review", "second-opinion", "research", "code"]
-note = "Gemini 4 Hydrogen via agy, Starter tier: raise the tier when a paid plan lands"
+uses = ["research"]
+note = "Gemini 4 Hydrogen via agy (out of review/second-opinion since 2026-12-14: weak plan), Starter tier: raise the tier when a paid plan lands"
 
 [[models]]
 id = "haiku"
@@ -94,5 +103,5 @@ model = "gemini-4-hydrogen-low"
 kind = "antigravity"
 tier = 4
 group = "antigravity"
-uses = ["review", "second-opinion", "research"]
-note = "Gemini 4 Hydrogen at low effort: summaries, triage"
+uses = ["research"]
+note = "Gemini 4 Hydrogen at low effort: summaries, triage (out of review/second-opinion since 2026-12-14)"
