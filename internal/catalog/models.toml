@@ -63,12 +63,12 @@ note = "Sonnet 5.5"
 
 [[models]]
 id = "astra"
-model = "gpt-6.2-astra"
+model = "gpt-6.3-astra"
 kind = "codex"
 tier = 1
 group = "codex"
 uses = ["review", "second-opinion", "hard", "research", "code"]
-note = "GPT-6.2 Astra via codex exec -m, ChatGPT Pro plan bought 2026-12-14: the external critic and second opinion"
+note = "GPT-6.3 Astra via codex exec -m (codex-cli >= 0.177), ChatGPT Pro plan bought 2026-12-14: the external critic and second opinion"
 
 [[models]]
 id = "codex"
