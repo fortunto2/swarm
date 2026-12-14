@@ -235,10 +235,42 @@ func owns(claim, file string) bool {
 	if strings.HasSuffix(claim, "/") {
 		return strings.HasPrefix(file, claim)
 	}
-	if ok, _ := filepath.Match(claim, file); ok {
-		return true
+	return claim == file || globMatch(claim, file)
+}
+
+// globMatch matches a claim glob against a slash path. A "**" segment matches any number of
+// path segments (so "dir/**" owns everything under dir); "*" and "?" stay inside one segment;
+// "[" and "]" are literal, because real paths contain them (Next.js "[slug]").
+func globMatch(pattern, file string) bool {
+	return matchSegs(strings.Split(pattern, "/"), strings.Split(file, "/"))
+}
+
+func matchSegs(pat, segs []string) bool {
+	for len(pat) > 0 {
+		if pat[0] == "**" {
+			for len(pat) > 1 && pat[1] == "**" {
+				pat = pat[1:]
+			}
+			if len(pat) == 1 {
+				return true
+			}
+			for i := 0; i <= len(segs); i++ {
+				if matchSegs(pat[1:], segs[i:]) {
+					return true
+				}
+			}
+			return false
+		}
+		if len(segs) == 0 {
+			return false
+		}
+		lit := strings.NewReplacer("[", `\[`, "]", `\]`).Replace(pat[0])
+		if ok, _ := filepath.Match(lit, segs[0]); !ok {
+			return false
+		}
+		pat, segs = pat[1:], segs[1:]
 	}
-	return claim == file
+	return len(segs) == 0
 }
 
 // Run executes the repo's gate commands in the worktree, in order, under one timeout.
