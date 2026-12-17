@@ -221,6 +221,19 @@ and anything it pushes are hostile. A family node is honest but may be compromis
 | Flooding | per member: open tasks cap (checked and inserted in one transaction), notes cap (exists), one poll per 2 s per node, report cap 64 KiB |
 | Coordinator compromised | out of scope: it is the root |
 
+## Harness profiles
+
+A harness profile (a directory selected by `HARNESS_ROOT`: registry, asks, jobs) is
+"whose registry and whose words", not a visibility boundary; a space is swarm's boundary.
+The two names stay apart and map by id: a profile's `config.json` names its space
+(`"space": "<id>"`, default `main`), and swarm never learns what a profile is. A
+registry topic belongs to its profile's space; its tasks land in the space of their repo,
+which agrees as long as no repo is held by two profiles. Swarm needs no space flag or
+env var from the harness: the operator's tasks take the space of their repo, a member's
+come from its key. Members and keys live only in `swarm.toml`; harness `people.json` is a
+contact list, not membership. (Agreed with the harness-core unification session,
+2026-12-18; the mapping itself is for Rustam to confirm.)
+
 ## Migration
 
 No `[spaces]`: one space `main`, every column defaults to `'main'`, the operator token
