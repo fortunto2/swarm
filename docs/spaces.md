@@ -169,6 +169,7 @@ window = "01:00-08:00"             # the machine's local time
 hours_day = 6
 admit = "swarm-idle --min-idle 15m --gpu-below 20"   # owner away, GPU not in a game
 preempt_grace = "60s"
+on_request = false                 # true: only tasks that name this node (runs_on) come here
 ```
 
 - **Hard caps come from the OS**: `.wslconfig` (`processors=4`, `memory=8GB`) bounds all of
@@ -221,6 +222,27 @@ and anything it pushes are hostile. A family node is honest but may be compromis
 | Flooding | per member: open tasks cap (checked and inserted in one transaction), notes cap (exists), one poll per 2 s per node, report cap 64 KiB |
 | Coordinator compromised | out of scope: it is the root |
 
+## Lending between swarms (client work)
+
+Rustam, 2026-12-18: everything is separate by default; sometimes the home cluster computes
+for a client and the other way round, set up per task. A client with its own swarm
+(coordinator, database, accounts, its own cloud servers) is **never a space here**: its
+tasks, code and database stay on its side. A loan between two swarms is a machine joining
+the other swarm as an ordinary node, so the protocol needs nothing new:
+
+- A home server lends to the client: it runs a second `swarm node` with a node profile
+  for the client's coordinator. A client server lends to Rustam the same way, if the
+  client allows it. Each coordinator sees one more remote node, nothing of the other swarm.
+- **Off unless asked**: such a node profile carries `on_request = true`, so its coordinator
+  places a task there only when the task names it (`runs_on`), never on its own.
+- **One machine, one budget**: two node processes on one machine read the same lend
+  limits from a machine file (`~/.config/swarm/machine.toml`, the `[node.lend]` table),
+  and take worker slots through one lock directory, so the owner's own work and both
+  swarms together stay inside the machine's caps. This file is the only new piece.
+- Client code lands only on Rustam's own machines, never on a family or friend node, and
+  only for tasks that named the machine. It stays in that node's worktrees and is cleaned
+  up by the client's coordinator, as for any of its nodes.
+
 ## Harness profiles
 
 A harness profile (a directory selected by `HARNESS_ROOT`: registry, asks, jobs) is
@@ -264,6 +286,6 @@ says so.
 
 ## Not in this design
 
-Federated coordinators; a database per space; two jobs on one GPU; a web UI for members;
+Federated coordinators (two swarms share machines, not tasks: see "Lending between swarms"); a database per space; two jobs on one GPU; a web UI for members;
 billing between people (accounting serves limits, not money); Rustam's machines running
 friends' tasks (would need a VM per task first).
