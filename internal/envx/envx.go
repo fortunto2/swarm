@@ -11,6 +11,10 @@ import (
 var dropExact = map[string]bool{
 	"CLAUDE_CONFIG_DIR": true, "CODEX_HOME": true, "SWARM_PROFILE": true,
 	"SSH_AUTH_SOCK": true, "GIT_ASKPASS": true, "SSH_ASKPASS": true,
+	// Not a credential, a shared daemon: a sandboxed worker that starts the sccache server
+	// leaves it with the sandbox's write limits, and every later build on the machine fails
+	// writing ~/.cargo-target (20 Dec 2026, twice in one day). Workers compile without it.
+	"RUSTC_WRAPPER": true,
 }
 
 // Prefixes that route a CLI to another account or bill, or carry a credential.
