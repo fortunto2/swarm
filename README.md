@@ -241,6 +241,9 @@ swarm ask --tier 1 --use hard "why does this deadlock?" < trace.txt
 swarm models                                     # catalog + quota left per group, read now
 ```
 
+In a background job (`&`, `run_in_background`) give it `</dev/null`: it reads stdin whenever stdin
+is not a terminal, and an inherited one may never close (it says so on stderr after 5 s).
+
 The catalog (`internal/catalog/models.toml`; your copy at `$SWARM_MODELS` or
 `<profile>/models.toml` replaces it, `swarm models --dump` prints the start of one) lists
 each CLI's models with a `tier` (Rustam's scale: 1 Fable, rare · 2 Opus, the workhorse · 3 Sonnet, the many

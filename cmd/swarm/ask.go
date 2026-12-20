@@ -92,7 +92,15 @@ not share the author's blind spots. Default tier 3 (Gemini via agy on today's ca
 func runAsk(cmd *cobra.Command, o *askOpts, args []string) error {
 	prompt := strings.Join(args, " ")
 	if st, err := os.Stdin.Stat(); err == nil && st.Mode()&os.ModeCharDevice == 0 {
+		// A background job inherits a stdin that never closes: the read then waits
+		// forever and the run looks hung (five reviewers sat 40 min on it, 2026-12-20).
+		// The wait stays, a slow producer (`cargo test | swarm ask`) is legitimate, but
+		// it says so on stderr.
+		waiting := time.AfterFunc(5*time.Second, func() {
+			fmt.Fprintln(os.Stderr, "swarm ask: still waiting for stdin to close; if the prompt is all in arguments, run it with </dev/null")
+		})
 		in, err := io.ReadAll(io.LimitReader(os.Stdin, 4<<20))
+		waiting.Stop()
 		if err != nil {
 			return err
 		}
