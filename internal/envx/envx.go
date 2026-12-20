@@ -13,8 +13,10 @@ var dropExact = map[string]bool{
 	"SSH_AUTH_SOCK": true, "GIT_ASKPASS": true, "SSH_ASKPASS": true,
 	// Not a credential, a shared daemon: a sandboxed worker that starts the sccache server
 	// leaves it with the sandbox's write limits, and every later build on the machine fails
-	// writing ~/.cargo-target (20 Dec 2026, twice in one day). Workers compile without it.
-	"RUSTC_WRAPPER": true,
+	// writing ~/.cargo-target (20 Dec 2026, twice in one day). Workers compile without it,
+	// and since a worker's shell may re-read the operator's rc file and set it again, they
+	// also get a server port of their own (WorkerSccachePort), never the operator's.
+	"RUSTC_WRAPPER": true, "SCCACHE_SERVER_PORT": true,
 }
 
 // Prefixes that route a CLI to another account or bill, or carry a credential.
@@ -33,7 +35,11 @@ func Dropped(key string) bool {
 	return false
 }
 
-// Clean is os.Environ() without the dropped variables.
+// WorkerSccachePort: the sccache server a worker may start, apart from the operator's
+// (default 4226), so a sandboxed one cannot take over the machine's builds.
+const WorkerSccachePort = "SCCACHE_SERVER_PORT=4227"
+
+// Clean is os.Environ() without the dropped variables, plus the worker's own sccache port.
 func Clean() []string {
 	var out []string
 	for _, kv := range os.Environ() {
@@ -42,7 +48,7 @@ func Clean() []string {
 			out = append(out, kv)
 		}
 	}
-	return out
+	return append(out, WorkerSccachePort)
 }
 
 // keepExact and keepPrefix: what a worker or gate needs to run toolchains, nothing else.
@@ -73,5 +79,5 @@ func Minimal() []string {
 			out = append(out, kv)
 		}
 	}
-	return out
+	return append(out, WorkerSccachePort)
 }
