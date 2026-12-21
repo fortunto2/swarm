@@ -82,7 +82,7 @@ func TestPickCheapestThatWillDo(t *testing.T) {
 		{Request{Tier: 2, Use: "hard"}, map[string]Quota{"claude": {Known: true, Remaining: 5}}, "error: "}, // never fable below tier 1
 		{Request{Tier: 4, Use: "second-opinion", NotKind: "claude"}, all, "gemini"},
 		{Request{Model: "fable"}, all, "fable"},
-		{Request{Model: "claude-sonnet-5-5"}, all, "sonnet"},
+		{Request{Model: "claude-sonnet-5-6"}, all, "sonnet"},
 		{Request{Model: "gemini"}, map[string]Quota{"antigravity": {Known: true, Remaining: 3}}, "error: "},
 		{Request{Tier: 4, Kind: "antigravity"}, map[string]Quota{"antigravity": {Known: true, Remaining: 15}}, "gemini"}, // 15 is not under 15
 	}
