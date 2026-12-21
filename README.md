@@ -241,8 +241,11 @@ swarm ask --tier 1 --use hard "why does this deadlock?" < trace.txt
 swarm models                                     # catalog + quota left per group, read now
 ```
 
-In a background job (`&`, `run_in_background`) give it `</dev/null`: it reads stdin whenever stdin
-is not a terminal, and an inherited one may never close (it says so on stderr after 5 s).
+A prompt in arguments never blocks on stdin: stdin is read as context only if its first byte arrives
+within 2 s (`git diff | swarm second-opinion "what is wrong"`), otherwise it is ignored with one stderr
+line, so a background job's inherited, never-closing stdin is harmless. With no prompt in arguments the
+prompt is stdin and it waits as long as it takes. A lone `-` argument forces the wait for a slow producer
+(`cargo test 2>&1 | swarm ask - "why does it fail"`).
 
 The catalog (`internal/catalog/models.toml`; your copy at `$SWARM_MODELS` or
 `<profile>/models.toml` replaces it, `swarm models --dump` prints the start of one) lists
