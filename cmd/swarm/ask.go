@@ -61,7 +61,10 @@ skipped go to stderr, and to the profile's board when one is set. Read-only by d
 
   git diff | swarm ask --provider codex "review this diff: bugs only"
   swarm ask --tier 1 --use hard "why does this deadlock?" < trace.txt
-  swarm ask --model fable "…"            # by name; --tier 1 is Astra first, Fable when Codex is out`,
+  swarm ask --model fable "…"            # by name
+
+--tier 1 is Astra (codex) first; Fable when Astra does not serve the --use (lead) or
+--provider (claude), or Codex is out of quota.`,
 		RunE: func(cmd *cobra.Command, args []string) error { return runAsk(cmd, o, args) },
 	}
 	askFlags(c, o, 3)

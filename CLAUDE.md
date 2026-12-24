@@ -27,7 +27,8 @@ Setting it up for yourself: [`docs/setup.md`](docs/setup.md). Using it from a se
 `git diff | swarm second-opinion` (GPT-6 Luna via codex, never Claude), `swarm ask --tier N --use
 review|code|hard "…"` (cheapest model that will do, quota-aware), `swarm models` (tiers and
 quota left). Read-only unless `--write`; no daemon or profile needed. `--tier 1` is Astra via
-codex; Fable only with `--model fable`, or at `--tier 1` when the Codex quota is out. Details: README, "Ask any model".
+codex; Fable only with `--model fable`, or at `--tier 1` when Astra does not serve the `--use` (`lead`) or
+`--provider` (`claude`), or the Codex quota is out. Details: README, "Ask any model".
 
 ## Rules for changes
 

@@ -6,8 +6,8 @@
 # 3 Sonnet, many medium requests · 4 Haiku and Gemini Hydrogen, the dumbest work · 5 local models live in Shinka, not here. A request names the weakest tier it can
 # live with (--tier 3 = "tier 3 is enough"); the router takes the cheapest model at or above
 # that strength whose quota group has min_remaining percent left.
-# rare: never picked by tier alone below 1; at tier 1 only after every other tier-1 model's
-#       quota is out. Naming it (--model fable) always works.
+# rare: never picked by tier alone below 1; at tier 1 only when every other tier-1 model
+#       lacks the use or provider asked for, or is out of quota. Naming it (--model fable) always works.
 # uses: what it is for: lead, code, review, research, second-opinion, hard.
 # model: what goes to the CLI's --model; empty = the CLI's own default.
 
