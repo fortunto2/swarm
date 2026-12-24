@@ -76,7 +76,7 @@ func secondOpinionCmd() *cobra.Command {
 	c := &cobra.Command{
 		Use:   "second-opinion [prompt...]",
 		Short: "Ask a model of another family than Claude to check a diff or a claim (stdin appended)",
-		Long: `swarm ask with --use second-opinion, never a Claude model: the point is a reader that does
+		Long: `swarm ask with --use second-opinion, never routed to a Claude model: the point is a reader that does
 not share the author's blind spots. On the built-in catalog: GPT-6 Luna via codex, or Astra with
 --tier 1. Both draw from the Codex quota; when it is out the command refuses. A model named
 with --model is taken as named, a Claude one too.
