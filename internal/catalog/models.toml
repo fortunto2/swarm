@@ -2,8 +2,8 @@
 # quota it draws from. `swarm ask` and `swarm models` read it; a copy at $SWARM_MODELS, or
 # models.toml in the profile dir, replaces this one whole (start from `swarm models --dump`).
 #
-# tier (Rustam, 07.12): 1 Fable (rare) · 2 Opus, the workhorse · 3 Sonnet, many medium requests ·
-# 4 Haiku and Gemini Hydrogen, the dumbest work · 5 local models live in Shinka, not here. A request names the weakest tier it can
+# tier (Rustam, 07.12; GPT added 14.12): 1 Astra, and Fable (rare) · 2 Opus, the workhorse, and Luna ·
+# 3 Sonnet, many medium requests · 4 Haiku and Gemini Hydrogen, the dumbest work · 5 local models live in Shinka, not here. A request names the weakest tier it can
 # live with (--tier 3 = "tier 3 is enough"); the router takes the cheapest model at or above
 # that strength whose quota group has min_remaining percent left.
 # rare: never picked by tier alone below 1; at tier 1 only after every other tier-1 model's

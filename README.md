@@ -235,8 +235,8 @@ profile's state dir (mode 0600); a worker's per-attempt token cannot reach these
 No daemon, profile or task needed: one prompt to the cheapest model that will do.
 
 ```sh
-git diff | swarm second-opinion                  # a reader of another family (never Claude)
-git diff | swarm ask --provider agy "review this diff: bugs only"
+git diff | swarm second-opinion                  # a reader of another family (never Claude): GPT-6 Luna via codex
+git diff | swarm ask --provider codex "review this diff: bugs only"
 swarm ask --tier 1 --use hard "why does this deadlock?" < trace.txt
 swarm models                                     # catalog + quota left per group, read now
 ```
@@ -249,12 +249,15 @@ prompt is stdin and it waits as long as it takes. A lone `-` argument forces the
 
 The catalog (`internal/catalog/models.toml`; your copy at `$SWARM_MODELS` or
 `<profile>/models.toml` replaces it, `swarm models --dump` prints the start of one) lists
-each CLI's models with a `tier` (Rustam's scale: 1 Fable, rare · 2 Opus, the workhorse · 3 Sonnet, the many
-medium requests · 4 Haiku and Gemini Hydrogen, the dumbest work; local models are Shinka's, not here), the quota `group` it draws from
+each CLI's models with a `tier` (Rustam's scale: 1 GPT-6.3 Astra, and Fable, rare · 2 Opus, the workhorse, and
+GPT-6 Luna · 3 Sonnet, the many medium requests · 4 Haiku and Gemini Hydrogen, the dumbest work; local models are
+Shinka's, not here), the quota `group` it draws from
 and its `uses` (lead, code, review, research, second-opinion, hard). The router takes the
 weakest tier the request allows (`--tier 3` = "tier 3 is enough"), skips a group under
-`min_remaining` (15%), and picks `rare` models (Fable, on its own weekly cap) only for an explicit
-`--tier 1` (Fable is alone there) or `--model fable`. Quotas are read live from
+`min_remaining` (15%), and picks a `rare` model (Fable, on its own weekly cap) only for `--model fable`, or for an
+explicit `--tier 1` when Astra does not serve the `--use` or its group is out: `--tier 1` is Astra through `codex` first,
+so the prompt goes to OpenAI. `second-opinion` is Luna, or Astra with `--tier 1`; both draw from the Codex quota, so when
+that is out it refuses rather than ask a Claude model. Quotas are read live from
 `agy usage` for Gemini and from a status-line limits file for Claude and Codex (the
 `limits_file` of a group; a probe that reads the rate-limit headers can write it); a group
 nobody can read counts as available. The choice and the skips go to stderr and, with a

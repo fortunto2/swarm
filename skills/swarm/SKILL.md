@@ -54,10 +54,10 @@ read-only in the current directory, prints the answer; stderr says which model a
 skipped for quota. Stdin is appended to the prompt.
 
 ```sh
-git diff | swarm second-opinion                       # never Claude: Gemini via agy today
-git diff | swarm ask --provider agy "bugs only, most serious first"
+git diff | swarm second-opinion                       # never Claude: GPT-6 Luna via codex
+git diff | swarm ask --provider codex "bugs only, most serious first"
 swarm ask --tier 2 --use code "is this lock order safe?" < file.go
-swarm ask --tier 1 --use hard "…"                     # Opus; Fable only if Opus is out
+swarm ask --tier 1 --use hard "…"                     # Astra via codex; Fable only if Codex is out
 swarm ask --model fable "…"                           # Fable by name: rare, its own weekly cap
 swarm models                                          # catalog, tiers, quota left per group
 swarm ask --dry-run --json --tier 3 --use review      # the routing decision only

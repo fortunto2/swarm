@@ -59,9 +59,9 @@ func askCmd() *cobra.Command {
 --use, whose quota group has min_remaining left (default 15%). The choice and what was
 skipped go to stderr, and to the profile's board when one is set. Read-only by default.
 
-  git diff | swarm ask --provider agy "review this diff: bugs only"
+  git diff | swarm ask --provider codex "review this diff: bugs only"
   swarm ask --tier 1 --use hard "why does this deadlock?" < trace.txt
-  swarm ask --model fable "…"            # Fable only by name or an explicit --tier 1`,
+  swarm ask --model fable "…"            # by name; --tier 1 is Astra first, Fable when Codex is out`,
 		RunE: func(cmd *cobra.Command, args []string) error { return runAsk(cmd, o, args) },
 	}
 	askFlags(c, o, 3)
@@ -74,7 +74,8 @@ func secondOpinionCmd() *cobra.Command {
 		Use:   "second-opinion [prompt...]",
 		Short: "Ask a model of another family than Claude to check a diff or a claim (stdin appended)",
 		Long: `swarm ask with --use second-opinion, never a Claude model: the point is a reader that does
-not share the author's blind spots. Default tier 3 (Gemini via agy on today's catalog).
+not share the author's blind spots. On the built-in catalog: GPT-6 Luna via codex, or Astra with
+--tier 1. Both draw from the Codex quota; when it is out the command refuses.
 
   git diff main | swarm second-opinion "find what is wrong with this change"`,
 		RunE: func(cmd *cobra.Command, args []string) error {
