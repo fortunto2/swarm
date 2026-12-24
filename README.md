@@ -255,9 +255,9 @@ Shinka's, not here), the quota `group` it draws from
 and its `uses` (lead, code, review, research, second-opinion, hard). The router takes the
 weakest tier the request allows (`--tier 3` = "tier 3 is enough"), skips a group under
 `min_remaining` (15%), and picks a `rare` model (Fable, on its own weekly cap) only for `--model fable`, or for an
-explicit `--tier 1` when Astra does not serve the `--use` or `--provider`, or its group is out: `--tier 1` is Astra through `codex` first,
+explicit `--tier 1` when Astra does not serve the `--use` or `--provider`, or its group is out, and Fable serves that use: `--tier 1` is Astra through `codex` first,
 so the prompt goes to OpenAI. `second-opinion` is Luna, or Astra with `--tier 1`; both draw from the Codex quota, so when
-that is out it refuses rather than ask a Claude model. Quotas are read live from
+that is out it refuses rather than ask a Claude model (one named with `--model` is taken as named). Quotas are read live from
 `agy usage` for Gemini and from a status-line limits file for Claude and Codex (the
 `limits_file` of a group; a probe that reads the rate-limit headers can write it); a group
 nobody can read counts as available. The choice and the skips go to stderr and, with a

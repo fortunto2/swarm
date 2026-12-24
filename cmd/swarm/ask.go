@@ -64,7 +64,7 @@ skipped go to stderr, and to the profile's board when one is set. Read-only by d
   swarm ask --model fable "…"            # by name
 
 --tier 1 is Astra (codex) first; Fable when Astra does not serve the --use (lead) or
---provider (claude), or Codex is out of quota.`,
+--provider (claude), or Codex is out of quota, and Fable itself serves the --use.`,
 		RunE: func(cmd *cobra.Command, args []string) error { return runAsk(cmd, o, args) },
 	}
 	askFlags(c, o, 3)
@@ -78,7 +78,8 @@ func secondOpinionCmd() *cobra.Command {
 		Short: "Ask a model of another family than Claude to check a diff or a claim (stdin appended)",
 		Long: `swarm ask with --use second-opinion, never a Claude model: the point is a reader that does
 not share the author's blind spots. On the built-in catalog: GPT-6 Luna via codex, or Astra with
---tier 1. Both draw from the Codex quota; when it is out the command refuses.
+--tier 1. Both draw from the Codex quota; when it is out the command refuses. A model named
+with --model is taken as named, a Claude one too.
 
   git diff main | swarm second-opinion "find what is wrong with this change"`,
 		RunE: func(cmd *cobra.Command, args []string) error {
